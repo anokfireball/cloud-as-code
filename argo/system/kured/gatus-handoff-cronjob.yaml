@@ -18,7 +18,7 @@ spec:
           restartPolicy: Never
           containers:
             - name: handoff
-              image: ghcr.io/anokfireball/base-image:3.24.4@sha256:68b1900381019b8e704cea335d1bc44479c59a35432aac1aa37127539f29bff8 # renovate: datasource=docker depName=ghcr.io/anokfireball/base-image versioning=semver
+              image: ghcr.io/anokfireball/base-image:3.24.4@sha256:b5e5fabd0675a46448551b2aea6124b05a6680e3994100fdcaabf8c59cd586f9 # renovate: datasource=docker depName=ghcr.io/anokfireball/base-image versioning=semver
               command: ["/bin/sh", "-c"]
               args:
                 - |
@@ -102,7 +102,7 @@ spec:
                         restartPolicy: Never
                         containers:
                           - name: kubectl
-                            image: ghcr.io/anokfireball/base-image:3.24.4@sha256:68b1900381019b8e704cea335d1bc44479c59a35432aac1aa37127539f29bff8 # renovate: datasource=docker depName=ghcr.io/anokfireball/base-image versioning=semver
+                            image: ghcr.io/anokfireball/base-image:3.24.4@sha256:b5e5fabd0675a46448551b2aea6124b05a6680e3994100fdcaabf8c59cd586f9 # renovate: datasource=docker depName=ghcr.io/anokfireball/base-image versioning=semver
                             command: ["/bin/sh", "-c"]
                             args:
                               - |
