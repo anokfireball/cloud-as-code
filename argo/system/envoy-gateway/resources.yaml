@@ -63,6 +63,8 @@ spec:
           service.beta.kubernetes.io/oci-load-balancer-shape: "flexible"
           service.beta.kubernetes.io/oci-load-balancer-shape-flex-min: "10"
           service.beta.kubernetes.io/oci-load-balancer-shape-flex-max: "10"
+          # The OCI LB proxies TCP, so the client IP only reaches Envoy via PROXY protocol.
+          service.beta.kubernetes.io/oci-load-balancer-connection-proxy-protocol-version: "2"
 ---
 apiVersion: gateway.networking.k8s.io/v1
 kind: Gateway
@@ -94,3 +96,21 @@ spec:
           - group: ""
             kind: Secret
             name: gatus-tls
+---
+apiVersion: gateway.envoyproxy.io/v1alpha1
+kind: ClientTrafficPolicy
+metadata:
+  name: envoy
+  namespace: default
+  annotations:
+    # Sync before the EnvoyProxy (wave 5) so Envoy accepts PROXY headers before the LB sends them.
+    argocd.argoproj.io/sync-wave: "4"
+spec:
+  targetRefs:
+    - group: gateway.networking.k8s.io
+      kind: Gateway
+      name: envoy
+  proxyProtocol:
+    # In-cluster callers of the LB IP (e.g. the nodes' gatus-push) are short-circuited
+    # by kube-proxy and never pass the LB, so they arrive without a PROXY header.
+    optional: true
