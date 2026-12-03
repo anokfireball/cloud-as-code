@@ -65,6 +65,9 @@ spec:
           service.beta.kubernetes.io/oci-load-balancer-shape-flex-max: "10"
           # The OCI LB proxies TCP, so the client IP only reaches Envoy via PROXY protocol.
           service.beta.kubernetes.io/oci-load-balancer-connection-proxy-protocol-version: "2"
+          # Terraform owns the security list; without this the CCM defaults an LB Service to "All"
+          # and ignores securityListManagementMode in its cloud config.
+          service.beta.kubernetes.io/oci-load-balancer-security-list-management-mode: "None"
 ---
 apiVersion: gateway.networking.k8s.io/v1
 kind: Gateway
