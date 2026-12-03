@@ -107,25 +107,57 @@ resource "oci_core_security_list" "security_list" {
 
   #Optional
   display_name = "${var.cluster_name}-security-list"
+
+  # Traffic inside the VCN (node <-> node, NLB/LB -> node: etcd, kubelet, flannel VXLAN, NodePorts,
+  # health checks) is allowed both ways and not connection-tracked.
+  dynamic "egress_security_rules" {
+    for_each = var.cidr_blocks
+    content {
+      destination = egress_security_rules.value
+      protocol    = "all"
+      stateless   = true
+    }
+  }
+  dynamic "ingress_security_rules" {
+    for_each = var.cidr_blocks
+    content {
+      source    = ingress_security_rules.value
+      protocol  = "all"
+      stateless = true
+    }
+  }
+
+  # Internet egress is stateful so replies get in without open ingress ports. OCI lets a stateless
+  # rule override a stateful one for the same traffic, so no stateless rule may match 0.0.0.0/0.
   egress_security_rules {
     destination = "0.0.0.0/0"
     protocol    = "all"
-    stateless   = true
+    stateless   = false
   }
+
+  # The only internet-facing services. Both subnets share this list: 22 is SSH to the nodes,
+  # 80/443 the CCM-created Envoy load balancer, 6443 the API network load balancer.
+  dynamic "ingress_security_rules" {
+    for_each = toset([22, 80, 443, 6443])
+    content {
+      source    = "0.0.0.0/0"
+      protocol  = "6" # TCP
+      stateless = false
+      tcp_options {
+        min = ingress_security_rules.value
+        max = ingress_security_rules.value
+      }
+    }
+  }
+  # Path MTU discovery: destination unreachable, fragmentation needed.
   ingress_security_rules {
     source    = "0.0.0.0/0"
-    protocol  = "all"
-    stateless = true
-  }
-  egress_security_rules {
-    destination = "::/0"
-    protocol    = "all"
-    stateless   = true
-  }
-  ingress_security_rules {
-    source    = "::/0"
-    protocol  = "all"
-    stateless = true
+    protocol  = "1" # ICMP
+    stateless = false
+    icmp_options {
+      type = 3
+      code = 4
+    }
   }
 }
 

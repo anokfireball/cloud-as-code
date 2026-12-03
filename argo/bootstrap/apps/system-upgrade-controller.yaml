@@ -8,7 +8,7 @@ metadata:
 spec:
   project: default
   sources:
-    - repoURL: http://charts.rancher.io
+    - repoURL: https://charts.rancher.io
       chart: system-upgrade-controller
       targetRevision: 110.0.0
     - repoURL: https://github.com/anokfireball/cloud-as-code

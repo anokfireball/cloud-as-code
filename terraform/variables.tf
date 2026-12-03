@@ -58,14 +58,6 @@ variable "subnet_block_regional" {
   type    = string
   default = "10.0.10.0/24"
 }
-variable "pod_subnet_block" {
-  type    = string
-  default = "10.32.0.0/12"
-}
-variable "service_subnet_block" {
-  type    = string
-  default = "10.200.0.0/22"
-}
 variable "instance_shape" {
   type    = string
   default = "VM.Standard.A1.Flex"

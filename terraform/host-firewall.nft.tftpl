@@ -1,0 +1,37 @@
+# Rendered from terraform/host-firewall.nft.tftpl and loaded by host-firewall.service.
+# Replaces only this table; k3s (kube-proxy, flannel, kube-router) keeps its own iptables-nft tables.
+# A drop here is final for the packet; an accept only ends this table's chain.
+table inet host_firewall
+delete table inet host_firewall
+
+table inet host_firewall {
+  set vcn {
+    type ipv4_addr
+    flags interval
+    elements = { ${vcn_cidrs} }
+  }
+
+  chain input {
+    type filter hook input priority filter - 10; policy drop;
+    ct state established,related accept
+    iifname "lo" accept
+    # Local pods (cni0), pods on the other node (flannel VXLAN) and the tailnet.
+    iifname { "cni0", "flannel.1", "tailscale0" } accept
+    # Other node, API NLB and Envoy LB: etcd, kubelet, VXLAN, 6443, NodePort health checks.
+    ip saddr @vcn accept
+    # SSH stays public; the API is public only through the NLB, which arrives from the VCN.
+    tcp dport 22 accept
+    meta l4proto { icmp, ipv6-icmp } accept
+    udp sport 67 udp dport 68 accept
+  }
+
+  chain forward {
+    type filter hook forward priority filter - 10; policy accept;
+    # Pods resolve DNS through the VCN resolver but never reach the instance metadata service
+    # (instance-principal credentials, user_data with the k3s token) or other link-local services.
+    iifname "cni0" ip daddr 169.254.169.254 meta l4proto { tcp, udp } th dport 53 accept
+    iifname "cni0" ip daddr 169.254.0.0/16 drop
+    # Only the VCN (the load balancers) may open connections into pods, e.g. through NodePorts.
+    iifname != { "lo", "cni0", "flannel.1", "tailscale0" } ct state new ip saddr != @vcn drop
+  }
+}

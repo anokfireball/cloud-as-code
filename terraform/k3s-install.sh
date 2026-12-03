@@ -117,14 +117,27 @@ EOF
   systemctl enable --now gatus-push.timer
 }
 
-# Disable firewall
+installHostFirewall() {
+  printf '%s' '${host_firewall_nft_base64}' | base64 -d | install -m 0644 /dev/stdin /etc/host-firewall.nft || return 1
+  printf '%s' '${host_firewall_service_base64}' | base64 -d | install -m 0644 /dev/stdin /etc/systemd/system/host-firewall.service || return 1
+  nft -c -f /etc/host-firewall.nft || return 1
+  systemctl daemon-reload || return 1
+  systemctl enable --now host-firewall.service
+}
+
+# Oracle's image firewall rejects k3s traffic; host_firewall (host-firewall.nft.tftpl) replaces it below.
 /usr/sbin/netfilter-persistent stop
 /usr/sbin/netfilter-persistent flush
 systemctl stop netfilter-persistent.service
 systemctl disable netfilter-persistent.service
 
 apt-get update
-apt-get install -y software-properties-common jq unattended-upgrades
+apt-get install -y software-properties-common jq unattended-upgrades nftables
+
+if ! installHostFirewall; then
+  exit 1
+fi
+
 DEBIAN_FRONTEND=noninteractive apt-get upgrade -y
 
 cat > /etc/apt/apt.conf.d/20auto-upgrades <<'APTEOF'

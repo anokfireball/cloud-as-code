@@ -18,18 +18,20 @@ data "cloudinit_config" "k3s_tpl" {
   part {
     content_type = "text/x-shellscript"
     content = templatefile("${path.module}/k3s-install.sh", {
-      k3s_version                       = var.k3s_version,
-      k3s_token                         = random_password.k3s_token.result,
-      compartment_ocid                  = var.compartment_ocid,
-      first_instance_display_name       = "${var.cluster_name}-control-plane-0",
-      k3s_url                           = oci_network_load_balancer_network_load_balancer.network_load_balancer.ip_addresses[0].ip_address,
-      oci_ccm_version                   = var.oci_ccm_version,
-      external_snapshotter_version      = var.external_snapshotter_version,
-      gatus_push_targets_base64         = base64encode(jsonencode(var.gatus_push_targets)),
-      gatus_push_schedule               = var.gatus_push_schedule,
-      oci_config_ini                    = base64encode(local.oci_config_ini),
-      oci_cloud_provider_config         = base64encode(local.oci_cloud_provider_config),
-      oci_volume_provisioner_config     = base64encode(local.oci_volume_provisioner_config),
+      k3s_version                   = var.k3s_version,
+      k3s_token                     = random_password.k3s_token.result,
+      compartment_ocid              = var.compartment_ocid,
+      first_instance_display_name   = "${var.cluster_name}-control-plane-0",
+      k3s_url                       = oci_network_load_balancer_network_load_balancer.network_load_balancer.ip_addresses[0].ip_address,
+      oci_ccm_version               = var.oci_ccm_version,
+      external_snapshotter_version  = var.external_snapshotter_version,
+      gatus_push_targets_base64     = base64encode(jsonencode(var.gatus_push_targets)),
+      gatus_push_schedule           = var.gatus_push_schedule,
+      oci_config_ini                = base64encode(local.oci_config_ini),
+      oci_cloud_provider_config     = base64encode(local.oci_cloud_provider_config),
+      oci_volume_provisioner_config = base64encode(local.oci_volume_provisioner_config),
+      host_firewall_nft_base64      = base64encode(local.host_firewall_nft),
+      host_firewall_service_base64  = base64encode(file("${path.module}/host-firewall.service")),
     })
   }
 
