@@ -10,7 +10,7 @@ spec:
   sources:
     - repoURL: https://charts.rancher.io
       chart: system-upgrade-controller
-      targetRevision: 110.0.0
+      targetRevision: 111.0.2
     - repoURL: https://github.com/anokfireball/cloud-as-code
       targetRevision: main
       path: argo/system/system-upgrade-controller
