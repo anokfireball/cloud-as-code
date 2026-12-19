@@ -125,6 +125,15 @@ installHostFirewall() {
   systemctl enable --now host-firewall.service
 }
 
+installServingCertP384() {
+  printf '%s' '${k3s_serving_cert_script_base64}' | base64 -d | install -m 0755 /dev/stdin /usr/local/bin/k3s-serving-cert-p384 || return 1
+  printf '%s' '${k3s_serving_cert_service_base64}' | base64 -d | install -m 0644 /dev/stdin /etc/systemd/system/k3s-serving-cert-p384.service || return 1
+  printf '%s' '${k3s_serving_cert_timer_base64}' | base64 -d | install -m 0644 /dev/stdin /etc/systemd/system/k3s-serving-cert-p384.timer || return 1
+  systemctl daemon-reload || return 1
+  systemctl enable --now k3s-serving-cert-p384.timer || return 1
+  systemctl start k3s-serving-cert-p384.service || true
+}
+
 # Oracle's image firewall rejects k3s traffic; host_firewall (host-firewall.nft.tftpl) replaces it below.
 /usr/sbin/netfilter-persistent stop
 /usr/sbin/netfilter-persistent flush
@@ -209,3 +218,8 @@ until kubectl get pods -A | grep 'Running'; do
   echo 'Waiting for k3s startup'
   sleep 5
 done
+
+if ! installServingCertP384; then
+  echo 'Failed to install k3s serving certificate helper'
+  exit 1
+fi
