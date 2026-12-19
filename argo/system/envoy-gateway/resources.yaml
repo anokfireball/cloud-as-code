@@ -77,6 +77,8 @@ metadata:
   annotations:
     argocd.argoproj.io/sync-wave: "5"
     cert-manager.io/cluster-issuer: letsencrypt
+    cert-manager.io/private-key-algorithm: ECDSA
+    cert-manager.io/private-key-size: "384"
 spec:
   gatewayClassName: envoy
   listeners:
